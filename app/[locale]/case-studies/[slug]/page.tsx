@@ -37,7 +37,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const document = await getCaseStudy(slug);
   if (!document) return {};
   const text = (key: string) => localized(document, key, locale);
-  const title = brandedTitle(strict(document, "seoTitle", locale), `${text("title")}: ${text("heroHeadline")} | Wondercode`);
+  const headline = `${text("title")}: ${text("heroHeadline")}`;
+  const fallbackTitle = headline.length > 48 ? headline : `${headline} | Wondercode`;
+  const title = strict(document, "seoTitle", locale) ? brandedTitle(strict(document, "seoTitle", locale), fallbackTitle) : fallbackTitle;
   const description = firstSentences(strict(document, "seoDescription", locale) || [text("heroSubline"), text("galleryMetric"), text("galleryMetricLabel")].filter(Boolean).join(". "));
   return buildMetadata({ locale, path: `/case-studies/${slug}`, title, description });
 }

@@ -189,7 +189,7 @@ export const de: SiteContent = {
       name: "Data Warehouse",
       metaTitle: "Data Warehouse aufbauen lassen | Wondercode Zürich",
       metaDescription:
-        "Wir bauen dein Data Warehouse: alle Systeme an einem Ort, geprüfte Kennzahlen, Dashboards und eine Datenbasis für KI. Aus Zürich, mit Datenhaltung in der Schweiz.",
+        "Wir bauen dein Data Warehouse: alle Systeme an einem Ort, geprüfte Kennzahlen, Dashboards und eine Datenbasis für KI. Aus Zürich, Daten in der Schweiz.",
       eyebrow: "Data Warehouse",
       h1: "Data Warehouse: Zahlen, denen alle im Unternehmen trauen.",
       lead: "Wir führen deine Daten aus ERP, CRM und Buchhaltung an einem Ort zusammen und machen daraus Kennzahlen, die in jedem Bericht dieselben sind.",
@@ -523,7 +523,7 @@ export const de: SiteContent = {
       name: "AI-Modelle",
       metaTitle: "KI-Modelle entwickeln & selbst hosten | Wondercode Zürich",
       metaDescription:
-        "KI-Modelle, Assistenten und Agenten mit deinen Daten. Auf Wunsch selbst gehostet mit offenen Modellen wie Qwen, DeepSeek oder Llama. Daten bleiben in der Schweiz.",
+        "KI-Modelle, Assistenten und Agenten mit deinen Daten. Auf Wunsch selbst gehostet mit Qwen, DeepSeek oder Llama. Deine Daten bleiben in der Schweiz.",
       eyebrow: "AI-Modelle",
       h1: "KI-Modelle, die mit deinen Daten arbeiten. Und bei dir bleiben.",
       lead: "Wir entwickeln, trainieren und betreiben KI-Modelle, Assistenten und Agenten für deinen Anwendungsfall. Auf Wunsch selbst gehostet auf deinen Servern oder in der Schweizer Cloud, sodass kein Dokument das Haus verlässt.",

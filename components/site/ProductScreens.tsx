@@ -377,3 +377,137 @@ export function WarehouseScreen({ locale }: { locale: Locale }) {
     </svg>
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* Phone variants: the same products as they look on a phone           */
+/* ------------------------------------------------------------------ */
+
+function PhoneFrame({ id }: { id: string }) {
+  return (
+    <>
+      <defs>
+        <radialGradient id={`${id}-glow`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor={bright} stopOpacity="0.3" />
+          <stop offset="100%" stopColor={green} stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={`${id}-bar`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={bright} stopOpacity="0.95" />
+          <stop offset="100%" stopColor={green} stopOpacity="0.35" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="180" cy="424" rx="160" ry="14" fill={`url(#${id}-glow)`} />
+      <rect x="4" y="4" width="352" height="414" rx="18" fill="#070707" stroke={edge} />
+    </>
+  );
+}
+
+export function SoftwareScreenPhone({ locale }: { locale: Locale }) {
+  const id = "phone-software";
+  const copy = softwareCopy[locale];
+  const kpis = [copy.kpis[0], copy.kpis[1]];
+
+  return (
+    <svg viewBox="0 0 360 436" className="art block h-auto w-full" fill="none" aria-hidden="true">
+      <PhoneFrame id={id} />
+      <rect x="20" y="22" width="20" height="20" rx="6" fill={green} />
+      <path d="M25.5 32 L29 35.5 L35 28.5" stroke="#030303" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <text x="48" y="37" fontSize="14" fill={paper} fontWeight="600">Campus</text>
+      <circle cx="328" cy="32" r="11" fill="#1a1a1a" stroke={edge} />
+      <path d="M4 56 H356" stroke={line} />
+
+      <text x="20" y="84" fontSize="20" fill={paper}>{copy.title}</text>
+      <text x="20" y="101" fontSize="10.5" fill={mist}>{copy.subtitle}</text>
+
+      {kpis.map((kpi, index) => {
+        const x = 20 + index * 164;
+        return (
+          <g key={kpi.label}>
+            <rect x={x} y="114" width="156" height="56" rx="10" fill="#0c0c0c" stroke={index === 0 ? green : line} />
+            <text x={x + 12} y="132" fontSize="10" fill={mist}>{kpi.label}</text>
+            <text x={x + 12} y="157" fontSize="20" fill={paper}>{kpi.value}</text>
+            <text x={x + 144} y="157" fontSize="9.5" fill={bright} textAnchor="end">{kpi.delta}</text>
+          </g>
+        );
+      })}
+
+      {copy.rows.slice(0, 3).map((row, index) => {
+        const y = 182 + index * 62;
+        const share = row.taken / row.total;
+        const live = row.tone === "live";
+        return (
+          <g key={row.name} className="art-build" style={delay(index * 0.25)}>
+            <rect x="20" y={y} width="320" height="54" rx="10" fill={index === 0 ? "rgba(0,204,102,0.07)" : "#0c0c0c"} stroke={index === 0 ? green : line} strokeOpacity={index === 0 ? 0.6 : 1} />
+            <text x="34" y={y + 23} fontSize="13.5" fill={paper}>{row.name}</text>
+            <text x="34" y={y + 41} fontSize="10.5" fill={mist}>{row.lead} · {row.start}</text>
+            <rect x="258" y={y + 10} width="70" height="20" rx="10" fill={live ? "rgba(0,204,102,0.16)" : row.tone === "full" ? "#1a1a1a" : "none"} stroke={live ? green : edge} />
+            {live && <circle cx="270" cy={y + 20} r="2.8" fill={bright} className="art-pulse" />}
+            <text x={live ? 297 : 293} y={y + 24} fontSize="10" fill={live ? bright : paper} textAnchor="middle">{row.status}</text>
+            <rect x="258" y={y + 38} width="42" height="5" rx="2.5" fill="#1c1c1c" />
+            <rect x="258" y={y + 38} width={42 * share} height="5" rx="2.5" fill={share >= 1 ? paper : green} />
+            <text x="328" y={y + 44} fontSize="9.5" fill={mist} textAnchor="end">{row.taken}/{row.total}</text>
+          </g>
+        );
+      })}
+
+      <g className="art-press">
+        <rect x="20" y="370" width="320" height="34" rx="9" fill={green} />
+        <text x="180" y="392" fontSize="13" fill="#030303" fontWeight="600" textAnchor="middle">{copy.create}</text>
+      </g>
+    </svg>
+  );
+}
+
+export function WarehouseScreenPhone({ locale }: { locale: Locale }) {
+  const id = "phone-warehouse";
+  const copy = warehouseCopy[locale];
+  const chart = { x: 20, bottom: 268, top: 196 };
+  const barX = (index: number) => chart.x + 16 + index * 25;
+  const scale = (value: number) => chart.bottom - (value / 100) * (chart.bottom - chart.top);
+  const planPath = planValues
+    .map((value, index) => `${index === 0 ? "M" : "L"}${barX(index) + 8} ${scale(value).toFixed(1)}`)
+    .join(" ");
+
+  return (
+    <svg viewBox="0 0 360 436" className="art block h-auto w-full" fill="none" aria-hidden="true">
+      <PhoneFrame id={id} />
+      <text x="20" y="36" fontSize="16" fill={paper}>{copy.title}</text>
+      <circle cx="24" cy="49.5" r="2.8" fill={bright} className="art-pulse" />
+      <text x="33" y="53" fontSize="10" fill={mist}>{copy.updated}</text>
+      <rect x="290" y="20" width="50" height="24" rx="12" fill="#0f0f0f" stroke={line} />
+      <text x="315" y="36" fontSize="10.5" fill={paper} textAnchor="middle">{copy.filters[0]}</text>
+
+      <rect x="20" y="66" width="320" height="68" rx="10" fill="#0c0c0c" stroke={green} />
+      <text x="34" y="86" fontSize="10.5" fill={mist}>{copy.kpis[0].label}</text>
+      <text x="34" y="119" fontSize="26" fill={paper}>{copy.kpis[0].value}</text>
+      <text x="326" y="119" fontSize="13" fill={bright} textAnchor="end">{copy.kpis[0].delta}</text>
+
+      <rect x="20" y="144" width="320" height="146" rx="10" fill="#0c0c0c" stroke={line} />
+      <text x="34" y="165" fontSize="11" fill={paper}>{copy.chart}</text>
+      <rect x="236" y="157" width="8" height="8" rx="2" fill={green} />
+      <text x="248" y="165" fontSize="9.5" fill={mist}>{copy.actual}</text>
+      <path d="M290 161 H304" stroke={paper} strokeDasharray="3 3" />
+      <text x="308" y="165" fontSize="9.5" fill={mist}>{copy.plan}</text>
+      {monthValues.map((value, index) => (
+        <g key={index}>
+          <rect x={barX(index)} y={scale(value)} width="16" height={chart.bottom - scale(value)} rx="2" fill={index === 4 ? "#6a6a6a" : `url(#${id}-bar)`} />
+          <text x={barX(index) + 8} y={chart.bottom + 13} fontSize="9" fill={index === 4 ? paper : mist} textAnchor="middle">{copy.months[index]}</text>
+        </g>
+      ))}
+      <path d={planPath} stroke={paper} strokeOpacity="0.7" strokeDasharray="3 3" />
+      <circle cx={barX(4) + 8} cy={scale(monthValues[4]) - 9} r="4" stroke={bright} className="art-ring" />
+      <circle cx={barX(4) + 8} cy={scale(monthValues[4]) - 9} r="2.8" fill={bright} />
+
+      <rect x="20" y="300" width="320" height="104" rx="10" fill="#050505" stroke={green} strokeOpacity="0.8" />
+      <path d="M38 312 L40.6 319.4 L48 322 L40.6 324.6 L38 332 L35.4 324.6 L28 322 L35.4 319.4 Z" fill={bright} className="art-pulse" />
+      <text x="56" y="326" fontSize="11" fill={mist}>{copy.assistant}</text>
+      <g className="art-build" style={delay(0.2)}>
+        <rect x="34" y="338" width="250" height="22" rx="11" fill="#151515" stroke={line} />
+        <text x="46" y="353" fontSize="10.5" fill={paper}>{copy.question}</text>
+      </g>
+      <g className="art-build" style={delay(0.9)}>
+        <text x="34" y="378" fontSize="11.5" fill={paper}>{copy.answer[0]}</text>
+        <text x="34" y="394" fontSize="11.5" fill="#b5b5b5">{copy.answer[1]}</text>
+      </g>
+    </svg>
+  );
+}

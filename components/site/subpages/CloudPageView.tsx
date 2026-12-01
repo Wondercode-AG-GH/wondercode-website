@@ -54,9 +54,7 @@ export function CloudPageView({
         cta={labels.cta}
         note={labels.partner}
         aside={
-          <div className="art-swipe">
-            <ServiceArt slug="salesforce" locale={locale} />
-          </div>
+          <ServiceArt slug="salesforce" locale={locale} />
         }
       />
 

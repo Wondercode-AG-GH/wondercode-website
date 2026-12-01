@@ -2,6 +2,8 @@ import React from "react";
 import { Metadata } from "next";
 import { LegalPage } from "@/components/site/subpages/LegalPage";
 import { getContent } from "@/content";
+import { buildMetadata } from "@/lib/seo";
+import { isLocale } from "@/lib/site";
 
 export async function generateMetadata({
   params,
@@ -9,22 +11,16 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const isGerman = locale === "de";
-
-  const title = isGerman
-    ? "Datenschutzerklärung | Wondercode"
-    : "Privacy Policy | Wondercode";
-
-  return {
-    title,
-    alternates: {
-      canonical: `/${locale}/privacy-policy`,
-      languages: {
-        en: "/en/privacy-policy",
-        de: "/de/privacy-policy",
-      },
-    },
-  };
+  if (!isLocale(locale)) return {};
+  return buildMetadata({
+    locale,
+    path: "/privacy-policy",
+    title: locale === "de" ? "Datenschutzerklärung | Wondercode AG" : "Privacy Policy | Wondercode AG",
+    description:
+      locale === "de"
+        ? "Datenschutzerklärung der Wondercode AG: welche Personendaten wir auf wondercode.ch bearbeiten, wozu, und welche Rechte du nach Schweizer Datenschutzgesetz hast."
+        : "Privacy policy of Wondercode AG: which personal data we process on wondercode.ch, for what purpose, and your rights under the Swiss Data Protection Act.",
+  });
 }
 
 export default async function PrivacyPolicyPage({

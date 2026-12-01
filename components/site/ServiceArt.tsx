@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Locale, ServiceSlug } from "@/lib/site";
-import { SoftwareScreen, WarehouseScreen } from "./ProductScreens";
+import { SoftwareScreen, SoftwareScreenPhone, WarehouseScreen, WarehouseScreenPhone } from "./ProductScreens";
 
 /**
  * One animated illustration per service. Pure SVG and CSS, rendered on the
@@ -566,15 +566,168 @@ function SalesforceArt({ locale }: { locale: Locale }) {
   );
 }
 
+/* ---------------------------------------------------------------- */
+/* Phone variants of the AI and Salesforce pictures                   */
+/* ---------------------------------------------------------------- */
+
+function PhoneDefs({ id }: { id: string }) {
+  return (
+    <>
+      <defs>
+        <radialGradient id={`${id}-glow`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor={bright} stopOpacity="0.3" />
+          <stop offset="100%" stopColor={green} stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <ellipse cx="180" cy="424" rx="160" ry="14" fill={`url(#${id}-glow)`} />
+    </>
+  );
+}
+
+function AiArtPhone({ locale }: { locale: Locale }) {
+  const labels = copy[locale].ai;
+  const chips = [
+    { name: "Whisper", x: 28, width: 76, active: true },
+    { name: "Qwen", x: 112, width: 60, active: false },
+    { name: "DeepSeek", x: 180, width: 84, active: false },
+    { name: "Llama", x: 272, width: 60, active: false },
+  ];
+
+  return (
+    <svg viewBox="0 0 360 436" className="art block h-auto w-full" fill="none" aria-hidden="true">
+      <PhoneDefs id="phone-ai" />
+      <Wire d="M180 104 V124" color="#35584a" />
+      <Flow d="M180 104 V124" duration={1.8} />
+      <Wire d="M180 300 V318" color="#35584a" />
+      <Flow d="M180 318 V300" wait={0.9} duration={1.8} />
+
+      <rect x="12" y="10" width="336" height="94" rx="14" fill="#080808" stroke={mid} />
+      <circle cx="38" cy="36" r="13" fill="rgba(0,204,102,0.16)" stroke={bright} />
+      <rect x="34" y="27" width="8" height="13" rx="4" fill={bright} />
+      <path d="M31 36 A7 7 0 0 0 45 36 M38 43 V47" stroke={bright} strokeWidth="1.6" strokeLinecap="round" />
+      <text x="60" y="41" fontSize="14" fill="#ededed">{labels.recording}</text>
+      <circle cx="296" cy="36.5" r="3.5" fill="#ff5a5a" className="art-pulse" />
+      <text x="305" y="41" fontSize="12" fill="#8f8f8f">00:42</text>
+      {waveHeights.map((height, index) => (
+        <rect
+          key={index}
+          x={34 + index * 10.6}
+          y={76 - (height * 0.6) / 2}
+          width="5"
+          height={height * 0.6}
+          rx="2.5"
+          fill={index < 19 ? bright : "#3a3a3a"}
+          className="art-wave"
+          style={delay(-index * 0.11)}
+        />
+      ))}
+
+      <rect x="12" y="124" width="336" height="176" rx="14" fill="#080808" stroke={bright} strokeOpacity="0.7" />
+      <text x="30" y="151" fontSize="14" fill="#ededed">{labels.transcript}</text>
+      <rect x="214" y="134" width="120" height="26" rx="13" fill="rgba(0,204,102,0.16)" stroke={green} strokeOpacity="0.6" />
+      <text x="274" y="151" fontSize="11.5" fill={bright} textAnchor="middle">{labels.language}</text>
+      <path d="M12 170 H348" stroke={dim} />
+      <g className="art-build" style={delay(0.3)}>
+        <circle cx="36" cy="190" r="6" fill={bright} />
+        <text x="50" y="194" fontSize="11.5" fill="#8f8f8f">{labels.speakerOne}</text>
+        <text x="30" y="216" fontSize="15" fill="#ededed">Grüezi, i ha e Frag zu mim Termin.</text>
+      </g>
+      <g className="art-build" style={delay(1)}>
+        <circle cx="36" cy="240" r="6" fill="#8f8f8f" />
+        <text x="50" y="244" fontSize="11.5" fill="#8f8f8f">{labels.speakerTwo}</text>
+        <text x="30" y="266" fontSize="15" fill="#ededed">Klar, um was gaht&apos;s?</text>
+      </g>
+      <g className="art-build" style={delay(1.7)}>
+        <circle cx="36" cy="284" r="5" fill={bright} />
+        <rect x="50" y="279" width="96" height="10" rx="5" fill="#2e2e2e" />
+        <rect x="152" y="277" width="2" height="14" fill={bright} className="art-pulse" />
+      </g>
+
+      <rect x="12" y="318" width="336" height="94" rx="14" fill="#060606" stroke={mid} strokeDasharray="2 7" strokeLinecap="round" />
+      <rect x="28" y="332" width="13" height="10" rx="2" fill={bright} />
+      <path d="M30.5 332 V328.5 A4 4 0 0 1 38.5 328.5 V332" stroke={bright} strokeWidth="1.6" />
+      <text x="50" y="342" fontSize="13.5" fill="#ededed">{labels.server}</text>
+      <text x="28" y="361" fontSize="11" fill="#8f8f8f">{labels.offline}</text>
+      {chips.map((chip) => (
+        <g key={chip.name}>
+          <rect x={chip.x} y="372" width={chip.width} height="26" rx="13" fill={chip.active ? "rgba(0,204,102,0.16)" : "#0e0e0e"} stroke={chip.active ? bright : mid} />
+          <text x={chip.x + chip.width / 2} y="389" fontSize="11.5" fill={chip.active ? bright : "#cfcfcf"} textAnchor="middle">{chip.name}</text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function SalesforceArtPhone({ locale }: { locale: Locale }) {
+  const labels = copy[locale].salesforce;
+  const stages = labels.stages.slice(1);
+  const current = 2;
+  const stageWidth = 80;
+
+  return (
+    <svg viewBox="0 0 360 436" className="art block h-auto w-full" fill="none" aria-hidden="true">
+      <PhoneDefs id="phone-salesforce" />
+      <rect x="6" y="6" width="348" height="410" rx="16" fill="#080808" stroke={mid} />
+      <rect x="20" y="22" width="32" height="32" rx="8" fill="rgba(0,204,102,0.16)" stroke={green} />
+      <path d="M29 45 V37 M36 45 V31 M43 45 V39" stroke={bright} strokeWidth="2.4" strokeLinecap="round" />
+      <text x="62" y="34" fontSize="11" fill="#8f8f8f">{labels.record}</text>
+      <text x="62" y="52" fontSize="15.5" fill="#ededed">{labels.title}</text>
+
+      {stages.map((stage, index) => {
+        const x = 20 + index * stageWidth;
+        const done = index < current;
+        const active = index === current;
+        const points = `${x},70 ${x + stageWidth - 11},70 ${x + stageWidth - 2},84 ${x + stageWidth - 11},98 ${x},98 ${x + 9},84`;
+        return (
+          <g key={stage}>
+            <polygon points={points} fill={active ? green : done ? "rgba(0,204,102,0.2)" : "#0e0e0e"} stroke={active ? bright : done ? green : dim} strokeLinejoin="round" className={active ? "art-glow" : undefined} />
+            <text x={x + stageWidth / 2 + 3} y="88" fontSize="10.5" fill={active ? "#030303" : done ? bright : "#8f8f8f"} fontWeight={active ? 600 : 400} textAnchor="middle">{stage}</text>
+          </g>
+        );
+      })}
+
+      <text x="20" y="126" fontSize="11" fill="#8f8f8f">{labels.amount}</text>
+      <text x="20" y="150" fontSize="22" fill="#ededed">CHF 48&apos;000</text>
+      <text x="212" y="126" fontSize="11" fill="#8f8f8f">{labels.close}</text>
+      <text x="212" y="148" fontSize="15.5" fill="#ededed">{labels.closeValue}</text>
+      <path d="M20 166 H340" stroke={dim} />
+
+      <rect x="20" y="180" width="320" height="220" rx="12" fill="#050505" stroke={bright} strokeOpacity="0.8" />
+      <path d="M44 196 L47.5 205.5 L57 209 L47.5 212.5 L44 222 L40.5 212.5 L31 209 L40.5 205.5 Z" fill={bright} className="art-pulse" />
+      <text x="68" y="214" fontSize="15" fill="#ededed">Agentforce</text>
+      <g className="art-build" style={delay(0.4)}>
+        <rect x="34" y="234" width="292" height="66" rx="10" fill="rgba(0,204,102,0.12)" stroke={green} strokeOpacity="0.5" />
+        <text x="48" y="262" fontSize="14" fill="#ededed">{labels.agentLine[0]}</text>
+        <text x="48" y="283" fontSize="14" fill="#ededed">{labels.agentLine[1]}</text>
+      </g>
+      <text x="34" y="322" fontSize="11" fill="#8f8f8f">{labels.owner}</text>
+      <text x="34" y="340" fontSize="13.5" fill="#ededed">{labels.ownerValue}</text>
+      <g className="art-build art-press" style={delay(1.1)}>
+        <rect x="34" y="352" width="292" height="36" rx="9" fill={green} />
+        <text x="180" y="375" fontSize="14" fill="#030303" fontWeight="600" textAnchor="middle">{labels.agentButton}</text>
+      </g>
+    </svg>
+  );
+}
+
+function Responsive({ phone, wide }: { phone: ReactNode; wide: ReactNode }) {
+  return (
+    <>
+      <div className="mx-auto max-w-[420px] sm:hidden">{phone}</div>
+      <div className="hidden sm:block">{wide}</div>
+    </>
+  );
+}
+
 export function ServiceArt({ slug, locale }: { slug: ServiceSlug; locale: Locale }) {
   switch (slug) {
     case "data-warehouse":
-      return <WarehouseScreen locale={locale} />;
+      return <Responsive phone={<WarehouseScreenPhone locale={locale} />} wide={<WarehouseScreen locale={locale} />} />;
     case "software-development":
-      return <SoftwareScreen locale={locale} />;
+      return <Responsive phone={<SoftwareScreenPhone locale={locale} />} wide={<SoftwareScreen locale={locale} />} />;
     case "ai":
-      return <AiArt locale={locale} />;
+      return <Responsive phone={<AiArtPhone locale={locale} />} wide={<AiArt locale={locale} />} />;
     case "salesforce":
-      return <SalesforceArt locale={locale} />;
+      return <Responsive phone={<SalesforceArtPhone locale={locale} />} wide={<SalesforceArt locale={locale} />} />;
   }
 }

@@ -99,9 +99,7 @@ export default async function HomePage({ params }: PageProps) {
                       <span className="mt-1 text-signal">{home.serviceLink} →</span>
                     </div>
                     <div className={`reveal relative mx-auto w-full max-w-[560px] ${sketchLeft ? "md:order-1 md:mr-auto md:ml-0" : "md:ml-auto md:mr-0"}`}>
-                      <div className="art-swipe">
-                        <ServiceArt slug={slug} locale={locale} />
-                      </div>
+                      <ServiceArt slug={slug} locale={locale} />
                     </div>
                   </Link>
                 </li>

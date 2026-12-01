@@ -2,6 +2,8 @@ import React from "react";
 import { Metadata } from "next";
 import { LegalPage } from "@/components/site/subpages/LegalPage";
 import { getContent } from "@/content";
+import { buildMetadata } from "@/lib/seo";
+import { isLocale } from "@/lib/site";
 
 export async function generateMetadata({
   params,
@@ -9,20 +11,16 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const isGerman = locale === "de";
-
-  const title = isGerman ? "Impressum | Wondercode" : "Imprint | Wondercode";
-
-  return {
-    title,
-    alternates: {
-      canonical: `/${locale}/imprint`,
-      languages: {
-        en: "/en/imprint",
-        de: "/de/imprint",
-      },
-    },
-  };
+  if (!isLocale(locale)) return {};
+  return buildMetadata({
+    locale,
+    path: "/imprint",
+    title: locale === "de" ? "Impressum der Wondercode AG, Zürich" : "Imprint of Wondercode AG, Zurich",
+    description:
+      locale === "de"
+        ? "Impressum der Wondercode AG, Auf der Mauer 7, 8001 Zürich: Kontakt, vertretungsberechtigte Person, Handelsregistereintrag und UID."
+        : "Imprint of Wondercode AG, Auf der Mauer 7, 8001 Zurich: contact, authorised representative, commercial register entry and UID.",
+  });
 }
 
 export default async function ImprintPage({

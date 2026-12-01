@@ -559,35 +559,3 @@ html {
     opacity: 0;
   }
 }
-
-/* ---------- Phones: product pictures stay readable and can be swiped sideways ---------- */
-@media (max-width: 639px) {
-  .art-swipe {
-    width: 100vw;
-    max-width: 100vw;
-    margin-inline: -1.25rem;
-    padding-inline: 1.25rem;
-    overflow-x: auto;
-    overflow-y: hidden;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-  .art-swipe::-webkit-scrollbar {
-    display: none;
-  }
-  .art-swipe > * {
-    width: 540px;
-    max-width: none;
-    scroll-snap-align: start;
-  }
-  .art-swipe::after {
-    content: "";
-    display: block;
-    width: 1px;
-    height: 1px;
-    flex: none;
-  }
-}
-

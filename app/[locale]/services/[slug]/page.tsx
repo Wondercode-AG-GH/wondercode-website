@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const document = await getService(slug);
   if (!document) return {};
   const text = (key: string) => localized(document, key, locale);
-  const title = brandedTitle(strict(document, "seoTitle", locale), `${text("title")} | Wondercode Zürich`);
+  const title = brandedTitle(strict(document, "seoTitle", locale), locale === "de" ? `${text("title")}: Einführung | Wondercode` : `${text("title")} Implementation | Wondercode`);
   const description = firstSentences(strict(document, "seoDescription", locale) || text("listDescription") || text("heroSubline"));
   return buildMetadata({ locale, path: `/services/${slug}`, title, description });
 }

@@ -84,9 +84,7 @@ export function ServicePageView({
             </div>
           </div>
           <div className="relative mx-auto w-full max-w-[560px] lg:mx-0 lg:justify-self-end">
-            <div className="art-swipe">
-              <ServiceArt slug={slug} locale={locale} />
-            </div>
+            <ServiceArt slug={slug} locale={locale} />
           </div>
         </div>
       </section>
