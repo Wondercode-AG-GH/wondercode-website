@@ -1,9 +1,9 @@
 import React from "react";
-import Image from "next/image";
-import Link from "next/link";
 import { Metadata } from "next";
-import Header from "../components/layout/Header";
-import Footer from "../components/layout/Footer";
+import { LegalPage } from "@/components/site/subpages/LegalPage";
+import { getContent } from "@/content";
+import { buildMetadata } from "@/lib/seo";
+import { isLocale } from "@/lib/site";
 
 export async function generateMetadata({
   params,
@@ -11,20 +11,16 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const isGerman = locale === "de";
-
-  const title = isGerman ? "Impressum | Wondercode" : "Imprint | Wondercode";
-
-  return {
-    title,
-    alternates: {
-      canonical: `/${locale}/imprint`,
-      languages: {
-        en: "/en/imprint",
-        de: "/de/imprint",
-      },
-    },
-  };
+  if (!isLocale(locale)) return {};
+  return buildMetadata({
+    locale,
+    path: "/imprint",
+    title: locale === "de" ? "Impressum der Wondercode AG, Zürich" : "Imprint of Wondercode AG, Zurich",
+    description:
+      locale === "de"
+        ? "Impressum der Wondercode AG, Auf der Mauer 7, 8001 Zürich: Kontakt, vertretungsberechtigte Person, Handelsregistereintrag und UID."
+        : "Imprint of Wondercode AG, Auf der Mauer 7, 8001 Zurich: contact, authorised representative, commercial register entry and UID.",
+  });
 }
 
 export default async function ImprintPage({
@@ -34,32 +30,12 @@ export default async function ImprintPage({
 }) {
   const { locale } = await params;
   const isGerman = locale === "de";
+  const content = getContent(isGerman ? "de" : "en");
+  const labels = { home: content.servicePage.breadcrumbHome, title: content.subpages.imprint };
 
   return (
-    <main className="min-h-screen bg-[#050505] text-white selection:bg-[#00CC66]/30">
-      <div className="pt-30 pb-28 px-6 container mx-auto max-w-4xl">
-        {/* Brand Logo */}
-        <div className="flex justify-center">
-          <Link
-            href={`/${locale}`}
-            className="hover:scale-105 transition-transform duration-300"
-          >
-            <Image
-              src="/Wondercode_logo.svg"
-              alt="Wondercode Logo"
-              width={280}
-              height={60}
-              className="w-[220px] sm:w-[260px] h-auto drop-shadow-[0_0_15px_rgba(0,204,102,0.3)]"
-              priority
-            />
-          </Link>
-        </div>
-
-        <h1 className="text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold mb-10 text-center text-white border-b border-white/10 pb-8 pt-8 leading-[1.1] tracking-tight">
-          Impressum
-        </h1>
-
-        <div className="prose-static max-w-none text-gray-300">
+    <LegalPage locale={isGerman ? "de" : "en"} home={labels.home} title={labels.title}>
+        <div className="prose-static max-w-none">
           <h2>Angaben gemäss Art. 3 Abs. 1 Bst. s UWG und Art. 5 DSG</h2>
 
           <p>
@@ -126,7 +102,6 @@ export default async function ImprintPage({
             Urheberrechts bedarf der schriftlichen Zustimmung von Wondercode AG.
           </p>
         </div>
-      </div>
-    </main>
+    </LegalPage>
   );
 }

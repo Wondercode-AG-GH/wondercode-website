@@ -1,9 +1,9 @@
 import React from "react";
-import Image from "next/image";
-import Link from "next/link";
 import { Metadata } from "next";
-import Header from "../components/layout/Header";
-import Footer from "../components/layout/Footer";
+import { LegalPage } from "@/components/site/subpages/LegalPage";
+import { getContent } from "@/content";
+import { buildMetadata } from "@/lib/seo";
+import { isLocale } from "@/lib/site";
 
 export async function generateMetadata({
   params,
@@ -11,22 +11,16 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const isGerman = locale === "de";
-
-  const title = isGerman
-    ? "Datenschutzerklärung | Wondercode"
-    : "Privacy Policy | Wondercode";
-
-  return {
-    title,
-    alternates: {
-      canonical: `/${locale}/privacy-policy`,
-      languages: {
-        en: "/en/privacy-policy",
-        de: "/de/privacy-policy",
-      },
-    },
-  };
+  if (!isLocale(locale)) return {};
+  return buildMetadata({
+    locale,
+    path: "/privacy-policy",
+    title: locale === "de" ? "Datenschutzerklärung | Wondercode AG" : "Privacy Policy | Wondercode AG",
+    description:
+      locale === "de"
+        ? "Datenschutzerklärung der Wondercode AG: welche Personendaten wir auf wondercode.ch bearbeiten, wozu, und welche Rechte du nach Schweizer Datenschutzgesetz hast."
+        : "Privacy policy of Wondercode AG: which personal data we process on wondercode.ch, for what purpose, and your rights under the Swiss Data Protection Act.",
+  });
 }
 
 export default async function PrivacyPolicyPage({
@@ -36,32 +30,12 @@ export default async function PrivacyPolicyPage({
 }) {
   const { locale } = await params;
   const isGerman = locale === "de";
+  const content = getContent(isGerman ? "de" : "en");
+  const labels = { home: content.servicePage.breadcrumbHome, title: content.subpages.privacy };
 
   return (
-    <main className="min-h-screen bg-[#050505] text-white selection:bg-[#00CC66]/30">
-      <div className="pt-30 pb-28 px-6 container mx-auto max-w-4xl">
-        {/* Brand Logo */}
-        <div className="flex justify-center">
-          <Link
-            href={`/${locale}`}
-            className="hover:scale-105 transition-transform duration-300"
-          >
-            <Image
-              src="/Wondercode_logo.svg"
-              alt="Wondercode Logo"
-              width={280}
-              height={60}
-              className="w-[220px] sm:w-[260px] h-auto drop-shadow-[0_0_15px_rgba(0,204,102,0.3)]"
-              priority
-            />
-          </Link>
-        </div>
-
-        <h1 className="text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold mb-10 text-center text-white border-b border-white/10 pb-8 pt-8 leading-[1.1] tracking-tight">
-          Datenschutzerklärung
-        </h1>
-
-        <div className="prose-static max-w-none text-gray-300">
+    <LegalPage locale={isGerman ? "de" : "en"} home={labels.home} title={labels.title}>
+        <div className="prose-static max-w-none">
           <p>
             <em>Stand: April 2026</em>
           </p>
@@ -256,7 +230,6 @@ export default async function PrivacyPolicyPage({
             konsultieren.
           </p>
         </div>
-      </div>
-    </main>
+    </LegalPage>
   );
 }

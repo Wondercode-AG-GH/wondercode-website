@@ -28,13 +28,14 @@ function getLocale(request: NextRequest): string {
   return defaultLocale;
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
   // Skip middleware for static files, API routes, Next.js internals
   if (
     pathname.startsWith("/_next") ||
     pathname.startsWith("/api") ||
+    pathname.startsWith("/studio") ||
     pathname.startsWith("/static") ||
     /\.(.*)$/.test(pathname) // FIX: regex instead of includes(".") so bare "/" is never skipped
   ) {
