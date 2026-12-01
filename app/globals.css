@@ -5,43 +5,441 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Restore the original site behavior for tablets and laptops (up to ~FHD) so
-   nothing about their layout changes from the previously-working state. */
+@theme {
+  --color-ink: #030303;
+  --color-surface: #0a0a0a;
+  --color-line: #1c1c1c;
+  --color-line-strong: #2e2e2e;
+  --color-fog: #b5b5b5;
+  --color-mist: #8f8f8f;
+  --color-paper: #ededed;
+  --color-signal: #00cc66;
+  --color-signal-bright: #00ff88;
+}
+
+/* Pages that still use the previous design keep their 75% zoom between tablet
+   and Full HD widths. New pages do not use it. */
 @media (min-width: 768px) and (max-width: 1919px) {
-  html {
+  .legacy-page {
     zoom: 0.75;
   }
 }
 
-/* On 24"+ desktop LCDs and bigger monitors only: drop the legacy `zoom: 0.75`
-   trick and let content scale fluidly with the viewport so the left/right
-   gutters don't dominate the screen. Below 1920px the original styles apply
-   unchanged. Narrow text containers (max-w-[800/900/1000px]) are intentionally
-   left alone to preserve readable line lengths. */
 @media (min-width: 1920px) {
-  [class*="max-w-[1200px]"] {
+  .legacy-page [class*="max-w-[1200px]"] {
     max-width: max(1200px, 92vw) !important;
   }
-  [class*="max-w-[1400px]"] {
+  .legacy-page [class*="max-w-[1400px]"] {
     max-width: max(1400px, 94vw) !important;
   }
-  [class*="max-w-[1600px]"] {
+  .legacy-page [class*="max-w-[1600px]"] {
     max-width: max(1600px, 95vw) !important;
   }
-  [class*="max-w-[1700px]"] {
+  .legacy-page [class*="max-w-[1700px]"] {
     max-width: max(1700px, 96vw) !important;
   }
-  [class*="max-w-[1800px]"] {
+  .legacy-page [class*="max-w-[1800px]"] {
     max-width: max(1800px, 96vw) !important;
   }
 
-  [class~="md:px-8"] {
+  .legacy-page [class~="md:px-8"] {
     padding-left: 1rem !important;
     padding-right: 1rem !important;
   }
-  [class~="md:px-10"] {
+  .legacy-page [class~="md:px-10"] {
     padding-left: 1.25rem !important;
     padding-right: 1.25rem !important;
+  }
+}
+
+/* ---------- New site: spectrum light beams ---------- */
+@property --pointer-x {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 78%;
+}
+@property --pointer-peak {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+@property --beam-level {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 26%;
+}
+
+.spectrum-field {
+  transition:
+    --pointer-x 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+    --pointer-peak 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.beams,
+.beams-bright {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: beams-drift 14s linear infinite;
+}
+.beams {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(0, 255, 136, 0.95) 0px,
+    rgba(0, 255, 136, 0.95) 2px,
+    rgba(0, 204, 102, 0.1) 2px,
+    rgba(0, 204, 102, 0.1) 10px,
+    transparent 10px,
+    transparent 22px
+  );
+}
+.beams-bright {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(200, 255, 228, 1) 0px,
+    rgba(200, 255, 228, 1) 2px,
+    rgba(0, 255, 136, 0.22) 2px,
+    rgba(0, 255, 136, 0.22) 10px,
+    transparent 10px,
+    transparent 22px
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 13% var(--pointer-peak) at var(--pointer-x) 100%,
+    #000 0%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 13% var(--pointer-peak) at var(--pointer-x) 100%,
+    #000 0%,
+    transparent 100%
+  );
+}
+.beams-hero {
+  -webkit-mask-image:
+    radial-gradient(ellipse 22% 96% at 78% 100%, #000 0%, transparent 100%),
+    radial-gradient(ellipse 14% 62% at 58% 100%, #000 0%, transparent 100%),
+    radial-gradient(ellipse 12% 78% at 94% 100%, #000 0%, transparent 100%),
+    radial-gradient(ellipse 16% 34% at 36% 100%, #000 0%, transparent 100%),
+    radial-gradient(ellipse 14% 18% at 12% 100%, #000 0%, transparent 100%);
+  mask-image:
+    radial-gradient(ellipse 22% 96% at 78% 100%, #000 0%, transparent 100%),
+    radial-gradient(ellipse 14% 62% at 58% 100%, #000 0%, transparent 100%),
+    radial-gradient(ellipse 12% 78% at 94% 100%, #000 0%, transparent 100%),
+    radial-gradient(ellipse 16% 34% at 36% 100%, #000 0%, transparent 100%),
+    radial-gradient(ellipse 14% 18% at 12% 100%, #000 0%, transparent 100%);
+}
+.beams-page {
+  -webkit-mask-image:
+    radial-gradient(ellipse 20% 80% at 84% 100%, #000 0%, transparent 100%),
+    radial-gradient(ellipse 12% 46% at 66% 100%, #000 0%, transparent 100%),
+    radial-gradient(ellipse 10% 24% at 48% 100%, #000 0%, transparent 100%);
+  mask-image:
+    radial-gradient(ellipse 20% 80% at 84% 100%, #000 0%, transparent 100%),
+    radial-gradient(ellipse 12% 46% at 66% 100%, #000 0%, transparent 100%),
+    radial-gradient(ellipse 10% 24% at 48% 100%, #000 0%, transparent 100%);
+}
+.beams-closing {
+  -webkit-mask-image:
+    radial-gradient(ellipse 30% 80% at 50% 100%, #000 0%, transparent 100%),
+    radial-gradient(ellipse 14% 44% at 16% 100%, #000 0%, transparent 100%),
+    radial-gradient(ellipse 14% 52% at 86% 100%, #000 0%, transparent 100%);
+  mask-image:
+    radial-gradient(ellipse 30% 80% at 50% 100%, #000 0%, transparent 100%),
+    radial-gradient(ellipse 14% 44% at 16% 100%, #000 0%, transparent 100%),
+    radial-gradient(ellipse 14% 52% at 86% 100%, #000 0%, transparent 100%);
+}
+.beams-level {
+  animation: none;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent var(--beam-level));
+  mask-image: linear-gradient(to top, #000 0%, transparent var(--beam-level));
+}
+.beam-panel {
+  transition: --beam-level 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.beam-panel:hover,
+.beam-panel:focus-visible,
+.beam-panel:focus-within {
+  --beam-level: 88%;
+}
+
+@keyframes beams-drift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 44px 0;
+  }
+}
+
+/* Signal travelling along a connector line in the diagrams */
+@keyframes signal-run {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(400%);
+  }
+}
+@keyframes signal-fall {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(400%);
+  }
+}
+@keyframes signal-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+@keyframes orbit-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Service illustrations ---------- */
+.art {
+  overflow: visible;
+}
+.art-flow {
+  stroke-dasharray: 9 91;
+  stroke-dashoffset: 100;
+  animation: art-flow 3.2s linear infinite;
+  filter: drop-shadow(0 0 4px rgba(0, 255, 136, 0.9));
+}
+.art-march {
+  animation: art-march 2.4s linear infinite;
+}
+.art-float {
+  animation: art-float 8s ease-in-out infinite;
+}
+.art-pulse {
+  animation: art-pulse 2.8s ease-in-out infinite;
+}
+.art-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: art-ring 3.6s ease-out infinite;
+}
+.art-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: orbit-turn 60s linear infinite;
+}
+.art-wave {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: art-wave 1.3s ease-in-out infinite;
+}
+.art-glow {
+  animation: art-glow 2.6s ease-in-out infinite;
+}
+@keyframes art-wave {
+  0%,
+  100% {
+    transform: scaleY(0.4);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+@keyframes art-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 2px rgba(0, 255, 136, 0.4));
+  }
+  50% {
+    filter: drop-shadow(0 0 10px rgba(0, 255, 136, 0.9));
+  }
+}
+.art text {
+  font-family: inherit;
+  letter-spacing: -0.01em;
+}
+.art-build {
+  animation: art-build 9s cubic-bezier(0.2, 0.8, 0.2, 1) infinite both;
+}
+.art-draw {
+  stroke-dasharray: 100;
+  animation: art-draw 9s ease-in-out infinite both;
+}
+.art-cursor {
+  animation: art-cursor 9s ease-in-out infinite both;
+}
+@keyframes art-flow {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes art-march {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+@keyframes art-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes art-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes art-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+@keyframes art-build {
+  0%,
+  80% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  85%,
+  88% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  96%,
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes art-draw {
+  0%,
+  80% {
+    stroke-dashoffset: 0;
+  }
+  84%,
+  88% {
+    stroke-dashoffset: 100;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes art-cursor {
+  0%,
+  20% {
+    transform: translate(300px, 290px);
+    opacity: 0;
+  }
+  28% {
+    transform: translate(300px, 270px);
+    opacity: 1;
+  }
+  50%,
+  60% {
+    transform: translate(414px, 102px);
+    opacity: 1;
+  }
+  55% {
+    transform: translate(414px, 102px) scale(0.86);
+  }
+  72%,
+  100% {
+    transform: translate(430px, 130px);
+    opacity: 0;
+  }
+}
+
+/* Sections rise into place as they scroll into view (where supported). */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.button-primary,
+.button-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 1.4rem;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 500;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+.button-primary {
+  background: #00cc66;
+  color: #030303;
+}
+.button-primary:hover {
+  background: #00ff88;
+}
+.button-quiet {
+  border: 1px solid #2e2e2e;
+  color: #ededed;
+}
+.button-quiet:hover {
+  border-color: #00cc66;
+  color: #00ff88;
+}
+
+.site-root :focus-visible {
+  outline: 2px solid #00ff88;
+  outline-offset: 3px;
+}
+.site-root ::selection {
+  background: rgba(0, 204, 102, 0.35);
+}
+.site-root details > summary {
+  list-style: none;
+}
+.site-root details > summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .site-root *,
+  .site-root *::before,
+  .site-root *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
 
@@ -88,3 +486,108 @@ html {
 .prose-static a:hover {
   text-decoration: none;
 }
+
+/* Imprint and privacy policy in the site design */
+.legal-text .prose-static {
+  color: #b5b5b5;
+  font-size: 1.0625rem;
+}
+.legal-text .prose-static h2 {
+  font-size: 1.625rem;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  color: #ededed;
+  margin-top: 2.75rem;
+  margin-bottom: 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #1c1c1c;
+}
+.legal-text .prose-static h3 {
+  font-size: 1.1875rem;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  color: #ededed;
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
+}
+.legal-text .prose-static strong {
+  color: #ededed;
+  font-weight: 500;
+}
+
+/* ---------- Two-voice headlines and small technical labels ---------- */
+.accent-serif {
+  font-family: var(--font-serif-face, "Times New Roman"), "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.1em;
+  letter-spacing: -0.015em;
+  line-height: 1.02;
+}
+.label-mono {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+/* Pointer in the product screens: moves to the primary button and clicks */
+.art-cursor-screen {
+  animation: art-cursor-screen 9s ease-in-out infinite both;
+}
+@keyframes art-cursor-screen {
+  0%,
+  18% {
+    transform: translate(330px, 250px);
+    opacity: 0;
+  }
+  26% {
+    transform: translate(330px, 232px);
+    opacity: 1;
+  }
+  50%,
+  62% {
+    transform: translate(540px, 68px);
+    opacity: 1;
+  }
+  56% {
+    transform: translate(540px, 68px) scale(0.86);
+  }
+  76%,
+  100% {
+    transform: translate(552px, 96px);
+    opacity: 0;
+  }
+}
+
+/* ---------- Phones: product pictures stay readable and can be swiped sideways ---------- */
+@media (max-width: 639px) {
+  .art-swipe {
+    width: 100vw;
+    max-width: 100vw;
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .art-swipe::-webkit-scrollbar {
+    display: none;
+  }
+  .art-swipe > * {
+    width: 540px;
+    max-width: none;
+    scroll-snap-align: start;
+  }
+  .art-swipe::after {
+    content: "";
+    display: block;
+    width: 1px;
+    height: 1px;
+    flex: none;
+  }
+}
+

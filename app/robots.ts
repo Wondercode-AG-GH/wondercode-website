@@ -1,22 +1,29 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/site";
+
+/** AI search and assistant crawlers we explicitly welcome. */
+const aiCrawlers = [
+  "GPTBot",
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "PerplexityBot",
+  "Perplexity-User",
+  "ClaudeBot",
+  "Claude-SearchBot",
+  "Claude-User",
+  "Google-Extended",
+  "Applebot-Extended",
+  "CCBot",
+];
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl =
-    process.env.NEXT_PUBLIC_BASE_URL || "https://wondercode.agency";
-
+  const disallow = ["/studio/", "/api/"];
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      disallow: [
-        "/studio/",
-        "/api/",
-        "/*_next/",
-        "/*.json/",
-        "/de/api/",
-        "/en/api/",
-      ],
-    },
-    sitemap: `${baseUrl}/sitemap.xml`,
+    rules: [
+      { userAgent: "*", allow: "/", disallow },
+      { userAgent: aiCrawlers, allow: "/", disallow },
+    ],
+    sitemap: `${siteUrl}/sitemap.xml`,
+    host: siteUrl,
   };
 }

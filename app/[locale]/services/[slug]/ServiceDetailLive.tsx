@@ -1,84 +1,31 @@
 "use client";
 
 import { useOptimistic } from "@sanity/visual-editing/react";
-import ServiceDetailPage from "@/app/[locale]/components/ServiceDetailPage";
+import { CloudPageView } from "@/components/site/subpages/CloudPageView";
+import type { SanityRecord, SubpageLabels } from "@/components/site/subpages/localized";
+import type { Locale } from "@/lib/site";
 
 /**
- * Thin client wrapper that keeps the service-detail page in sync with
- * Studio edits without any router refresh:
- *
- * - The server `page.tsx` fetches the service via `sanityFetch` and
- *   passes the raw document here as `service`.
- * - `useOptimistic` subscribes to the visual-editing comlink. Whenever
- *   the editor mutates this `salesforceEcosystem` document in the
- *   Studio, the reducer merges the patch into the local doc and
- *   re-renders — no `router.refresh()`, no flash, no reload.
- * - The actual `<ServiceDetailPage />` component is rendered with the
- *   same prop set it has always received, so nothing else changes.
+ * Keeps the page in sync with Studio edits through the visual-editing
+ * channel: the server page fetches the document, this wrapper merges live
+ * mutations into it and renders the same view again, without a reload.
  */
 export default function ServiceDetailLive({
-  service: serverService,
+  service: serverDocument,
+  locale,
+  labels,
 }: {
-  service: any;
+  service: SanityRecord | null;
+  locale: Locale;
+  labels: SubpageLabels;
 }) {
-  const service = useOptimistic<any>(serverService, (current, action) => {
+  const doc = useOptimistic<SanityRecord | null>(serverDocument, (current, action) => {
     if (action.type !== "mutate") return current;
-    const doc = action.document as { _type?: string };
-    if (doc._type !== "salesforceEcosystem") return current;
-    return { ...(current ?? {}), ...doc };
+    const next = action.document as SanityRecord;
+    if (next._type !== "salesforceEcosystem") return current;
+    return { ...(current ?? {}), ...next };
   });
 
-  if (!service) return null;
-
-  const scopeCardsWithIcons =
-    service.scopeCards?.map((card: any) => ({
-      ...card,
-      icon: card.icon ?? "Settings",
-    })) || [];
-
-  return (
-    <ServiceDetailPage
-      icon="Headphones"
-      serviceName={service.title}
-      serviceNameDe={service.titleDe}
-      heroSubline={service.heroSubline}
-      heroSublineDe={service.heroSublineDe}
-      definitionText={service.definitionText}
-      definitionTextDe={service.definitionTextDe}
-      scopeCards={scopeCardsWithIcons}
-      scopeHeadlineWhite={service.scopeHeadlineWhite}
-      scopeHeadlineAccent={service.scopeHeadlineAccent}
-      scopeHeadlineWhiteDe={service.scopeHeadlineWhiteDe}
-      scopeHeadlineAccentDe={service.scopeHeadlineAccentDe}
-      benefitList={service.benefitList || []}
-      heroCta={service.heroCta}
-      heroCtaDe={service.heroCtaDe}
-      targetAudience={service.targetAudience || []}
-      faqItems={service.faqItems || []}
-      heroImage={service.heroImage}
-      caseStudyMetrics={service.caseStudyMetrics || {}}
-      caseStudyEyebrow={service.caseStudyEyebrow}
-      caseStudyEyebrowDe={service.caseStudyEyebrowDe}
-      caseStudyHeadline={service.caseStudyHeadline}
-      caseStudyHeadlineDe={service.caseStudyHeadlineDe}
-      caseStudySubline={service.caseStudySubline}
-      caseStudySublineDe={service.caseStudySublineDe}
-      caseStudyProblem={service.caseStudyProblem}
-      caseStudyProblemDe={service.caseStudyProblemDe}
-      caseStudySolution={service.caseStudySolution}
-      caseStudySolutionDe={service.caseStudySolutionDe}
-      caseStudyResult={service.caseStudyResult}
-      caseStudyResultDe={service.caseStudyResultDe}
-      caseStudyQuoteText={service.caseStudyQuoteText}
-      caseStudyQuoteTextDe={service.caseStudyQuoteTextDe}
-      caseStudyQuoteAuthor={service.caseStudyQuoteAuthor}
-      caseStudyQuoteAuthorDe={service.caseStudyQuoteAuthorDe}
-      ctaHeadline={service.ctaHeadline}
-      ctaHeadlineDe={service.ctaHeadlineDe}
-      ctaDescription={service.ctaDescription}
-      ctaDescriptionDe={service.ctaDescriptionDe}
-      ctaButtonText={service.ctaButtonText}
-      ctaButtonTextDe={service.ctaButtonTextDe}
-    />
-  );
+  if (!doc) return null;
+  return <CloudPageView doc={doc} locale={locale} labels={labels} />;
 }

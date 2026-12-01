@@ -1,82 +1,55 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
 import { client } from "@/sanity/lib/client";
 import {
-  allServiceSlugsQuery,
-  allIndustrySlugsQuery,
   allCaseStudySlugsQuery,
+  allIndustrySlugsQuery,
+  allServiceSlugsQuery,
 } from "@/sanity/lib/sanity.queries";
+import { hreflang, locales, serviceSlugs, siteUrl } from "@/lib/site";
+
+type SlugRow = { slug?: string };
+
+function entry(
+  path: string,
+  priority: number,
+  changeFrequency: "weekly" | "monthly" | "yearly",
+): MetadataRoute.Sitemap {
+  return locales.map((locale) => ({
+    url: `${siteUrl}/${locale}${path}`,
+    changeFrequency,
+    priority,
+    alternates: {
+      languages: {
+        [hreflang.de]: `${siteUrl}/de${path}`,
+        [hreflang.en]: `${siteUrl}/en${path}`,
+        "x-default": `${siteUrl}/en${path}`,
+      },
+    },
+  }));
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // Use env or fallback to a default (Update this with your domain!)
-  const baseUrl =
-    process.env.NEXT_PUBLIC_BASE_URL || "https://wondercode.agency";
-
-  // Fetch all slugs for dynamic paths
   const [services, industries, caseStudies] = await Promise.all([
-    client.fetch(allServiceSlugsQuery),
-    client.fetch(allIndustrySlugsQuery),
-    client.fetch(allCaseStudySlugsQuery),
+    client.fetch<SlugRow[]>(allServiceSlugsQuery),
+    client.fetch<SlugRow[]>(allIndustrySlugsQuery),
+    client.fetch<SlugRow[]>(allCaseStudySlugsQuery),
   ]);
 
-  const locales = ["en", "de"];
-  const staticPaths = ["", "/imprint", "/privacy-policy"];
+  const newServiceSlugs = new Set<string>(serviceSlugs);
 
-  // Generate sitemap entries
-  const entries: MetadataRoute.Sitemap = [];
-
-  // Static pages
-  for (const locale of locales) {
-    for (const path of staticPaths) {
-      entries.push({
-        url: `${baseUrl}/${locale}${path}`,
-        lastModified: new Date(),
-        changeFrequency: "weekly",
-        priority: path === "" ? 1 : 0.8,
-      });
-    }
-  }
-
-  // Dynamic Service pages
-  for (const locale of locales) {
-    for (const s of services) {
-      if (s.slug) {
-        entries.push({
-          url: `${baseUrl}/${locale}/services/${s.slug}`,
-          lastModified: new Date(),
-          changeFrequency: "monthly",
-          priority: 0.7,
-        });
-      }
-    }
-  }
-
-  // Dynamic Industry pages
-  for (const locale of locales) {
-    for (const i of industries) {
-      if (i.slug) {
-        entries.push({
-          url: `${baseUrl}/${locale}/industries/${i.slug}`,
-          lastModified: new Date(),
-          changeFrequency: "monthly",
-          priority: 0.7,
-        });
-      }
-    }
-  }
-
-  // Dynamic Case Study pages
-  for (const locale of locales) {
-    for (const cs of caseStudies) {
-      if (cs.slug) {
-        entries.push({
-          url: `${baseUrl}/${locale}/case-studies/${cs.slug}`,
-          lastModified: new Date(),
-          changeFrequency: "monthly",
-          priority: 0.6,
-        });
-      }
-    }
-  }
-
-  return entries;
+  return [
+    ...entry("", 1, "weekly"),
+    ...serviceSlugs.flatMap((slug) => entry(`/services/${slug}`, 0.9, "monthly")),
+    ...services
+      .filter((row) => row.slug && !newServiceSlugs.has(row.slug))
+      .flatMap((row) => entry(`/services/${row.slug}`, 0.6, "monthly")),
+    ...industries
+      .filter((row) => row.slug)
+      .flatMap((row) => entry(`/industries/${row.slug}`, 0.5, "monthly")),
+    ...caseStudies
+      .filter((row) => row.slug)
+      .flatMap((row) => entry(`/case-studies/${row.slug}`, 0.7, "monthly")),
+    ...entry("/imprint", 0.2, "yearly"),
+    ...entry("/privacy-policy", 0.2, "yearly"),
+  ];
 }

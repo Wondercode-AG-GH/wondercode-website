@@ -1,104 +1,66 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { ClosingCta } from "@/components/site/ClosingCta";
+import { JsonLd } from "@/components/site/JsonLd";
+import { subpageLabels } from "@/components/site/subpages/labels";
+import { brandedTitle, localized, strict, type SanityRecord } from "@/components/site/subpages/localized";
+import { getContent } from "@/content";
+import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
+import { isLocale } from "@/lib/site";
 import { client } from "@/sanity/lib/client";
 import { sanityFetch } from "@/sanity/lib/live";
-import {
-  caseStudyBySlugQuery,
-  allCaseStudySlugsQuery,
-} from "@/sanity/lib/sanity.queries";
-import { notFound } from "next/navigation";
+import { allCaseStudySlugsQuery, caseStudyBySlugQuery } from "@/sanity/lib/sanity.queries";
 import CaseStudyDetailLive from "./CaseStudyDetailLive";
 
-type Props = {
-  params: Promise<{ slug: string }>;
-};
+type PageProps = { params: Promise<{ locale: string; slug: string }> };
 
-/* =========================
-   Fetch Case Study
-   Uses sanityFetch so the result is tagged for the Live Content API —
-   draft edits trigger <SanityLive /> revalidation and the iframe
-   re-renders with the new content.
-========================= */
-async function getCaseStudy(slug: string): Promise<any | null> {
+/**
+ * sanityFetch tags the result for the Live Content API, so an edit in the
+ * Studio revalidates this page.
+ */
+async function getCaseStudy(slug: string): Promise<SanityRecord | null> {
   if (!slug) return null;
-  const { data } = await sanityFetch({
-    query: caseStudyBySlugQuery,
-    params: { slug },
-  });
-  return data;
+  const { data } = await sanityFetch({ query: caseStudyBySlugQuery, params: { slug } });
+  return (data as SanityRecord | null) ?? null;
 }
 
-/* =========================
-   Static Paths
-========================= */
 export async function generateStaticParams() {
-  const slugs = await client.fetch(allCaseStudySlugsQuery);
-
-  return slugs.map((item: { slug: string }) => ({
-    slug: item.slug,
-  }));
+  const slugs: { slug: string }[] = await client.fetch(allCaseStudySlugsQuery);
+  return slugs.map((item) => ({ slug: item.slug }));
 }
 
-/* =========================
-   SEO Metadata
-========================= */
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string; slug: string }>;
-}): Promise<Metadata> {
+const firstSentences = (text: string) => (text.length > 158 ? `${text.slice(0, 155).trimEnd()}…` : text);
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale, slug } = await params;
-  const isGerman = locale === "de";
-  const caseStudy = await getCaseStudy(slug);
-
-  if (!caseStudy) return {};
-
-  const title = isGerman
-    ? caseStudy.seoTitleDe ||
-      `${caseStudy.titleDe || caseStudy.title} | Wondercode`
-    : caseStudy.seoTitle || `${caseStudy.title} | Wondercode`;
-
-  const description = isGerman
-    ? caseStudy.seoDescriptionDe ||
-      caseStudy.heroSublineDe ||
-      caseStudy.heroHeadlineDe
-    : caseStudy.seoDescription ||
-      caseStudy.heroSubline ||
-      caseStudy.heroHeadline;
-
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: `/${locale}/case-studies/${slug}`,
-      languages: {
-        en: `/en/case-studies/${slug}`,
-        de: `/de/case-studies/${slug}`,
-      },
-    },
-    openGraph: {
-      title,
-      description,
-      url: `/${locale}/case-studies/${slug}`,
-      siteName: "Wondercode",
-      locale: isGerman ? "de_DE" : "en_US",
-      type: "article",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-    },
-  };
+  if (!isLocale(locale)) return {};
+  const document = await getCaseStudy(slug);
+  if (!document) return {};
+  const text = (key: string) => localized(document, key, locale);
+  const title = brandedTitle(strict(document, "seoTitle", locale), `${text("title")}: ${text("heroHeadline")} | Wondercode`);
+  const description = firstSentences(strict(document, "seoDescription", locale) || [text("heroSubline"), text("galleryMetric"), text("galleryMetricLabel")].filter(Boolean).join(". "));
+  return buildMetadata({ locale, path: `/case-studies/${slug}`, title, description });
 }
 
-/* =========================
-   Page
-========================= */
-export default async function CaseStudyPage({ params }: Props) {
-  const { slug } = await params;
-  const caseStudy = await getCaseStudy(slug);
-  if (!caseStudy) return notFound();
-  // Hand the raw doc to a client wrapper that runs useOptimistic and
-  // re-renders without a router refresh on Studio edits.
-  return <CaseStudyDetailLive caseStudy={caseStudy} />;
+export default async function Page({ params }: PageProps) {
+  const { locale, slug } = await params;
+  if (!isLocale(locale)) notFound();
+  const document = await getCaseStudy(slug);
+  if (!document) notFound();
+  const content = getContent(locale);
+  const labels = subpageLabels(content);
+
+  return (
+    <main id="content" className="bg-ink text-paper">
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: labels.home, path: `/${locale}` },
+          
+          { name: localized(document, "title", locale), path: `/${locale}/case-studies/${slug}` },
+        ])}
+      />
+      <CaseStudyDetailLive caseStudy={document} locale={locale} labels={labels} />
+      <ClosingCta content={content} />
+    </main>
+  );
 }

@@ -1,81 +1,31 @@
 "use client";
 
 import { useOptimistic } from "@sanity/visual-editing/react";
-import CaseStudySolutionPage from "@/app/[locale]/components/CaseStudySolutionPage";
+import { CaseStudyPageView } from "@/components/site/subpages/CaseStudyPageView";
+import type { SanityRecord, SubpageLabels } from "@/components/site/subpages/localized";
+import type { Locale } from "@/lib/site";
 
 /**
- * Client wrapper that keeps the case-study detail page in sync with
- * Studio edits via the visual-editing postMessage channel — no
- * `router.refresh()`, so no reload flash inside the Presentation
- * iframe.
+ * Keeps the page in sync with Studio edits through the visual-editing
+ * channel: the server page fetches the document, this wrapper merges live
+ * mutations into it and renders the same view again, without a reload.
  */
 export default function CaseStudyDetailLive({
-  caseStudy: serverCaseStudy,
+  caseStudy: serverDocument,
+  locale,
+  labels,
 }: {
-  caseStudy: any;
+  caseStudy: SanityRecord | null;
+  locale: Locale;
+  labels: SubpageLabels;
 }) {
-  const caseStudy = useOptimistic<any>(serverCaseStudy, (current, action) => {
+  const doc = useOptimistic<SanityRecord | null>(serverDocument, (current, action) => {
     if (action.type !== "mutate") return current;
-    const doc = action.document as { _type?: string };
-    if (doc._type !== "caseStudy") return current;
-    return { ...(current ?? {}), ...doc };
+    const next = action.document as SanityRecord;
+    if (next._type !== "caseStudy") return current;
+    return { ...(current ?? {}), ...next };
   });
 
-  if (!caseStudy) return null;
-
-  return (
-    <CaseStudySolutionPage
-      // Hero Section
-      heroHeadline={caseStudy.heroHeadline || ""}
-      heroHeadlineDe={caseStudy.heroHeadlineDe || ""}
-      heroSubline={caseStudy.heroSubline || ""}
-      heroSublineDe={caseStudy.heroSublineDe || ""}
-      timelineMetric={caseStudy.timelineMetric || ""}
-      timelineLabel={caseStudy.timelineLabel || "Timeline"}
-      timelineLabelDe={caseStudy.timelineLabelDe || "Zeitrahmen"}
-      // Executive Summary
-      executiveSummary={caseStudy.executiveSummary || []}
-      executiveSummaryDe={caseStudy.executiveSummaryDe || []}
-      // Customer
-      customerName={caseStudy.customer?.name || ""}
-      customerHeadline={caseStudy.customer?.headline || "The Customer"}
-      customerHeadlineDe={caseStudy.customer?.headlineDe || "Der Kunde"}
-      customerDescription={caseStudy.customer?.description || ""}
-      customerDescriptionDe={caseStudy.customer?.descriptionDe || ""}
-      customerHighlights={caseStudy.customer?.highlights || []}
-      // Challenge
-      challengeHeadline={caseStudy.challenge?.headline || "The Challenge"}
-      challengeHeadlineDe={
-        caseStudy.challenge?.headlineDe || "Die Herausforderung"
-      }
-      challengeIntro={caseStudy.challenge?.intro || ""}
-      challengeIntroDe={caseStudy.challenge?.introDe || ""}
-      challengeIssues={caseStudy.challenge?.issues || []}
-      // Solution
-      solutionHeadline={caseStudy.solution?.headline || "The Solution"}
-      solutionHeadlineDe={caseStudy.solution?.headlineDe || "Die Lösung"}
-      solutionIntro={caseStudy.solution?.intro || ""}
-      solutionIntroDe={caseStudy.solution?.introDe || ""}
-      techStacks={caseStudy.solution?.techStacks || []}
-      // Results
-      resultsHeadline={caseStudy.results?.headline || "Results & Value"}
-      resultsHeadlineDe={
-        caseStudy.results?.headlineDe || "Ergebnisse & Mehrwert"
-      }
-      resultsPillars={caseStudy.results?.pillars || []}
-      // Testimonial
-      testimonialQuote={caseStudy.testimonial?.quote || ""}
-      testimonialQuoteDe={caseStudy.testimonial?.quoteDe || ""}
-      testimonialAuthor={caseStudy.testimonial?.author || ""}
-      testimonialRole={caseStudy.testimonial?.role || ""}
-      testimonialRoleDe={caseStudy.testimonial?.roleDe || ""}
-      // CTA
-      ctaHeadline={caseStudy.cta?.headline || ""}
-      ctaHeadlineDe={caseStudy.cta?.headlineDe || ""}
-      ctaDescription={caseStudy.cta?.description || ""}
-      ctaDescriptionDe={caseStudy.cta?.descriptionDe || ""}
-      ctaButtonText={caseStudy.cta?.buttonText || "Book Consultation"}
-      ctaButtonTextDe={caseStudy.cta?.buttonTextDe || "Beratung buchen"}
-    />
-  );
+  if (!doc) return null;
+  return <CaseStudyPageView doc={doc} locale={locale} labels={labels} />;
 }

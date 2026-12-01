@@ -1,105 +1,71 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { ClosingCta } from "@/components/site/ClosingCta";
+import { JsonLd } from "@/components/site/JsonLd";
+import { subpageLabels } from "@/components/site/subpages/labels";
+import { brandedTitle, localized, records, strict, type SanityRecord } from "@/components/site/subpages/localized";
+import { getContent } from "@/content";
+import { breadcrumbJsonLd, buildMetadata, faqJsonLd } from "@/lib/seo";
+import { isLocale } from "@/lib/site";
 import { client } from "@/sanity/lib/client";
 import { sanityFetch } from "@/sanity/lib/live";
-import {
-  serviceBySlugQuery,
-  allServiceSlugsQuery,
-} from "@/sanity/lib/sanity.queries";
-import { Service } from "@/sanity/lib/types";
-import { notFound } from "next/navigation";
+import { allServiceSlugsQuery, serviceBySlugQuery } from "@/sanity/lib/sanity.queries";
 import ServiceDetailLive from "./ServiceDetailLive";
 
-export const revalidate = 0;
+type PageProps = { params: Promise<{ locale: string; slug: string }> };
 
-type Props = {
-  params: Promise<{ slug: string }>;
-};
-
-/* =========================
-   Fetch Service
-   Uses sanityFetch (not client.fetch) so the result is tagged for the
-   Live Content API — when an editor changes any field on this service
-   in the Studio, <SanityLive /> revalidates this page and the iframe
-   re-renders with the updated content.
-========================= */
-async function getService(slug: string): Promise<any | null> {
+/**
+ * sanityFetch tags the result for the Live Content API, so an edit in the
+ * Studio revalidates this page.
+ */
+async function getService(slug: string): Promise<SanityRecord | null> {
   if (!slug) return null;
-  const { data } = await sanityFetch({
-    query: serviceBySlugQuery,
-    params: { slug },
-  });
-  return data;
+  const { data } = await sanityFetch({ query: serviceBySlugQuery, params: { slug } });
+  return (data as SanityRecord | null) ?? null;
 }
 
-/* =========================
-   Static Paths
-========================= */
 export async function generateStaticParams() {
-  const slugs = await client.fetch(allServiceSlugsQuery);
-
-  return slugs.map((item: { slug: string }) => ({
-    slug: item.slug,
-  }));
+  const slugs: { slug: string }[] = await client.fetch(allServiceSlugsQuery);
+  return slugs.map((item) => ({ slug: item.slug }));
 }
 
-/* =========================
-   SEO Metadata
-========================= */
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string; slug: string }>;
-}): Promise<Metadata> {
+const firstSentences = (text: string) => (text.length > 158 ? `${text.slice(0, 155).trimEnd()}…` : text);
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale, slug } = await params;
-  const isGerman = locale === "de";
-  const service = await getService(slug);
-
-  if (!service) return {};
-
-  const title = isGerman
-    ? service.seoTitleDe || `${service.titleDe || service.title} | Wondercode`
-    : service.seoTitle || `${service.title} | Wondercode`;
-
-  const description = isGerman
-    ? service.seoDescriptionDe ||
-      service.definitionTextDe ||
-      service.heroSublineDe
-    : service.seoDescription || service.definitionText || service.heroSubline;
-
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: `/${locale}/services/${slug}`,
-      languages: {
-        en: `/en/services/${slug}`,
-        de: `/de/services/${slug}`,
-      },
-    },
-    openGraph: {
-      title,
-      description,
-      url: `/${locale}/services/${slug}`,
-      siteName: "Wondercode",
-      locale: isGerman ? "de_DE" : "en_US",
-      type: "article",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-    },
-  };
+  if (!isLocale(locale)) return {};
+  const document = await getService(slug);
+  if (!document) return {};
+  const text = (key: string) => localized(document, key, locale);
+  const title = brandedTitle(strict(document, "seoTitle", locale), `${text("title")} | Wondercode Zürich`);
+  const description = firstSentences(strict(document, "seoDescription", locale) || text("listDescription") || text("heroSubline"));
+  return buildMetadata({ locale, path: `/services/${slug}`, title, description });
 }
 
-/* =========================
-   Page
-========================= */
-export default async function ServicePage({ params }: Props) {
-  const { slug } = await params;
-  const service = await getService(slug);
-  if (!service) return notFound();
-  // Hand the raw doc to a client wrapper that runs useOptimistic and
-  // re-renders without a router refresh on Studio edits.
-  return <ServiceDetailLive service={service} />;
+export default async function Page({ params }: PageProps) {
+  const { locale, slug } = await params;
+  if (!isLocale(locale)) notFound();
+  const document = await getService(slug);
+  if (!document) notFound();
+  const content = getContent(locale);
+  const labels = subpageLabels(content);
+
+  const faqs = records(document.faqItems)
+    .map((item) => ({ question: localized(item, "question", locale), answer: localized(item, "answer", locale) }))
+    .filter((faq) => faq.question && faq.answer);
+
+  return (
+    <main id="content" className="bg-ink text-paper">
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: labels.home, path: `/${locale}` },
+          { name: "Salesforce", path: `/${locale}/services/salesforce` },
+          { name: localized(document, "title", locale), path: `/${locale}/services/${slug}` },
+        ])}
+      />
+      {faqs.length > 0 && <JsonLd data={faqJsonLd(faqs)} />}
+      <ServiceDetailLive service={document} locale={locale} labels={labels} />
+      <ClosingCta content={content} />
+    </main>
+  );
 }
