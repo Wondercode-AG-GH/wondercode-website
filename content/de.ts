@@ -60,13 +60,6 @@ export const de: SiteContent = {
         href: "/case-studies/sah-zurich",
       },
       {
-        client: "Spitex Kaufmann",
-        service: "Software Development · Prozessoptimierung",
-        metric: "−8 Std.",
-        metricLabel: "Admin-Zeit pro Woche gespart",
-        text: "Ein Prozessoptimierungstool nimmt dem Team wiederkehrende Admin-Arbeit ab. Planung und Dokumentation laufen an einem Ort.",
-      },
-      {
         client: "Otia Health",
         service: "AI-Modelle · Spracherkennung Schweizerdeutsch",
         metric: "−32 %",
@@ -425,13 +418,6 @@ export const de: SiteContent = {
             metric: "1000+",
             metricLabel: "Benutzer auf einer Plattform",
             text: "Über 1000 Benutzer arbeiten in derselben Software und bearbeiten dort ihre Kurse. Kursleitende, Teilnehmende und Verwaltung sehen denselben Stand, statt Daten zwischen mehreren Systemen abzugleichen.",
-          },
-          {
-            client: "Spitex Kaufmann",
-            project: "Prozessoptimierungstool",
-            metric: "−8 Std.",
-            metricLabel: "Admin-Zeit pro Woche gespart",
-            text: "Das Tool nimmt dem Team wiederkehrende administrative Arbeit ab. Abläufe, die vorher von Hand koordiniert wurden, laufen an einem Ort zusammen, und die gewonnene Zeit kommt den Klientinnen und Klienten zugute.",
           },
         ],
       },
